@@ -9,8 +9,9 @@
 # Para probar sin reiniciar sesion, ejecuta el comando que imprime al final.
 
 param(
-  [string]$UrlFija = 'https://salonpro-demo.eu1.netbird.services',
+  [string]$UrlFija = 'https://salonpro.eu1.netbird.services',
   [string]$ClaveAdmin = 'Demo-Admin-4821',
+  [switch]$Persistir,
   [switch]$Quitar
 )
 
@@ -47,6 +48,7 @@ if ($UrlFija -notmatch '^https://[^/\s]+') {
 
 $comando = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' +
   $scriptDemo + '" -UrlFija "' + $UrlFija + '" -ClaveAdmin "' + $ClaveAdmin + '" -NoAbrir'
+if ($Persistir) { $comando += ' -Persistir' }
 
 Set-ItemProperty -Path $clave -Name $nombre -Value $comando -Type String
 
@@ -54,8 +56,11 @@ Write-Host ''
 Write-Host '  Listo: la demo va a arrancar sola al iniciar sesion.' -ForegroundColor Green
 Write-Host ('  URL:         ' + $UrlFija)
 Write-Host ('  Clave admin: ' + $ClaveAdmin)
-Write-Host ''
-Write-Host '  Nota: cada inicio recrea la base de demo (turnos y clientes se resetean).'
+if ($Persistir) {
+  Write-Host '  Datos:       persistentes (no se resiembra la base)'
+} else {
+  Write-Host '  Datos:       se recrean en cada inicio'
+}
 Write-Host '  Para quitarlo:  .\scripts\instalar-demo-inicio.ps1 -Quitar'
 Write-Host ''
 Write-Host '  Para levantarla ahora, sin reiniciar sesion:' -ForegroundColor Yellow

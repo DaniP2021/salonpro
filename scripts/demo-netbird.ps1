@@ -23,6 +23,7 @@ param(
   [string]$ClaveProxy = '',
   [string]$ClaveAdmin = '',
   [string]$UrlFija = '',
+  [switch]$Persistir,
   [switch]$DryRun,
   [switch]$NoAbrir,
   [switch]$Conservar,
@@ -233,6 +234,7 @@ function Relanzar-Elevado {
   if ($ClaveAdmin) { $linea += ' -ClaveAdmin ' + (Citar-Parametro $ClaveAdmin) }
   if ($NoAbrir) { $linea += ' -NoAbrir' }
   if ($Conservar) { $linea += ' -Conservar' }
+  if ($Persistir) { $linea += ' -Persistir' }
   $linea += ' -YaIntenteElevar'
 
   # Marca para que el hijo sepa que ya se intento elevar y no entre en bucle
@@ -359,16 +361,26 @@ function Detener-Proceso($proceso) {
 
 # --------------------------------------------------------------- admin
 
-function Cambiar-ClaveAdmin([string]$nueva) {
+function Iniciar-SesionAdmin([string]$clave) {
   $sesion = New-Object Microsoft.PowerShell.Commands.WebRequestSession
   Invoke-RestMethod -Uri "$UrlLocal/api/auth/login" -Method Post -ContentType 'application/json' `
-    -Body (@{ email = 'admin@salon.local'; clave = 'salon2026' } | ConvertTo-Json) -WebSession $sesion | Out-Null
-  Invoke-RestMethod -Uri "$UrlLocal/api/auth/clave" -Method Post -ContentType 'application/json' `
-    -Body (@{ actual = 'salon2026'; nueva = $nueva } | ConvertTo-Json) -WebSession $sesion | Out-Null
+    -Body (@{ email = 'admin@salon.local'; clave = $clave } | ConvertTo-Json) -WebSession $sesion | Out-Null
+  return $sesion
+}
 
-  $prueba = New-Object Microsoft.PowerShell.Commands.WebRequestSession
-  Invoke-RestMethod -Uri "$UrlLocal/api/auth/login" -Method Post -ContentType 'application/json' `
-    -Body (@{ email = 'admin@salon.local'; clave = $nueva } | ConvertTo-Json) -WebSession $prueba | Out-Null
+function Asegurar-ClaveAdmin([string]$nueva) {
+  # 1) Si la base ya tiene esta clave (modo persistente), se deja igual.
+  try { Iniciar-SesionAdmin $nueva | Out-Null; return $true } catch { }
+  # 2) Base recien sembrada: la clave es salon2026, se cambia por la pedida.
+  try {
+    $sesion = Iniciar-SesionAdmin 'salon2026'
+    Invoke-RestMethod -Uri "$UrlLocal/api/auth/clave" -Method Post -ContentType 'application/json' `
+      -Body (@{ actual = 'salon2026'; nueva = $nueva } | ConvertTo-Json) -WebSession $sesion | Out-Null
+    Iniciar-SesionAdmin $nueva | Out-Null
+    return $true
+  } catch {
+    return $false
+  }
 }
 
 # ------------------------------------------------------------- expose
@@ -585,22 +597,28 @@ try {
   Escribir ('  NetBird conectado. IP: ' + $ipNetbird)
   Escribir ('  Base de prueba: ' + $RutaDb)
 
-  # 1) Base nueva (salvo -Conservar)
-  if (-not $Conservar) {
-    foreach ($archivo in @($RutaDb, "$RutaDb-wal", "$RutaDb-shm", "$RutaDb-journal")) {
-      if (Test-Path -LiteralPath $archivo) { Remove-Item -LiteralPath $archivo -Force -ErrorAction SilentlyContinue }
+  # 1) Base nueva, salvo -Conservar o -Persistir
+  $baseExistente = Test-Path -LiteralPath $RutaDb
+  if ($Persistir -and $baseExistente) {
+    Escribir '  Modo persistente: se usa la base existente (no se resiembra).'
+  } else {
+    if (-not ($Conservar -or $Persistir)) {
+      foreach ($archivo in @($RutaDb, "$RutaDb-wal", "$RutaDb-shm", "$RutaDb-journal")) {
+        if (Test-Path -LiteralPath $archivo) { Remove-Item -LiteralPath $archivo -Force -ErrorAction SilentlyContinue }
+      }
     }
-  }
 
-  Escribir '  Cargando datos de demostracion...'
-  $env:SALON_DB = $RutaDb
-  $env:SALON_DESPACHO = '0'
-  # WhatsApp en modo enlace: cada mensaje genera un wa.me para enviar a mano.
-  $env:SALON_WA_MODO = 'enlace'
-  $salidaSeed = (& node (Join-Path $Raiz 'scripts\seed.js') --si 2>&1 | Out-String)
-  if ($LASTEXITCODE -ne 0) {
-    Escribir $salidaSeed
-    Falla 5 'No se pudo sembrar la base de demo (ver el error de arriba).'
+    Escribir '  Cargando datos de demostracion...'
+    $env:SALON_DB = $RutaDb
+    $env:SALON_DESPACHO = '0'
+    # WhatsApp en modo enlace: cada mensaje genera un wa.me para enviar a mano.
+    $env:SALON_WA_MODO = 'enlace'
+    $salidaSeed = (& node (Join-Path $Raiz 'scripts\seed.js') --si 2>&1 | Out-String)
+    if ($LASTEXITCODE -ne 0) {
+      Escribir $salidaSeed
+      Falla 5 'No se pudo sembrar la base de demo (ver el error de arriba).'
+    }
+    $baseExistente = $false
   }
 
   # 2) App (con la URL fija de B2 o con la temporal antes de exponer)
@@ -615,12 +633,12 @@ try {
     Falla 5 ('La app no arranco en ' + $baseInicial + '. Revisa ' + $LogApp1)
   }
 
-  # 3) Clave de administracion nueva
-  Escribir '  Cambiando la clave de administracion de la demo...'
-  try {
-    Cambiar-ClaveAdmin $ClaveAdmin
-  } catch {
-    Falla 8 ('No se pudo cambiar la clave de admin: ' + $_.Exception.Message)
+  # 3) Clave de administracion
+  Escribir '  Verificando la clave de administracion de la demo...'
+  if (-not (Asegurar-ClaveAdmin $ClaveAdmin)) {
+    Falla 8 ('No se pudo entrar a la base demo con la clave indicada. ' +
+      'Si es una base persistente de otra corrida, pasá su clave con -ClaveAdmin ' +
+      'o borrá data/demo-netbird.db y volvé a empezar.')
   }
   Escribir-Credenciales $baseInicial $ClaveProxy 'admin@salon.local' $ClaveAdmin
   Escribir ('  Credenciales en: ' + $RutaCred)
@@ -753,7 +771,7 @@ try {
     }
   }
 
-  if (-not $Conservar) {
+  if (-not ($Conservar -or $Persistir)) {
     foreach ($archivo in @($RutaDb, "$RutaDb-wal", "$RutaDb-shm", "$RutaDb-journal")) {
       if (Test-Path -LiteralPath $archivo) { Remove-Item -LiteralPath $archivo -Force -ErrorAction SilentlyContinue }
     }

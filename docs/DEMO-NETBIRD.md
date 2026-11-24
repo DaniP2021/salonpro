@@ -124,6 +124,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\scripts\demo-netbird.ps1"
 | `-ClaveProxy` | — | Contraseña del proxy. Si falta, se pide con `Read-Host -AsSecureString` |
 | `-ClaveAdmin` | aleatoria | Clave de `admin@salon.local`. Si falta, se genera una de 20 caracteres |
 | `-UrlFija` | — | URL de un servicio B2 ya creado. No usa `netbird expose`; el link no cambia |
+| `-Persistir` | — | Si la base demo existe, no la resiembra: turnos, clientes y mensajes sobreviven a los reinicios |
 | `-DryRun` | — | No toca NetBird ni arranca nada; imprime los comandos y sale 0 |
 | `-NoAbrir` | — | No abre el navegador |
 | `-Conservar` | — | No borra `data/demo-netbird.db` al terminar |
@@ -229,6 +230,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\scripts\demo-netbird.ps1"
 - La app tiene que estar corriendo: si se apaga, el panel devuelve 502 hasta que la levantes.
 - **No requiere administrador**: no se usa el CLI de NetBird, solo se levanta la app.
 - La contraseña del proxy es la que hayas guardado en *Authentication* dentro del servicio.
+- Con **`-Persistir`** la base de demo no se resiembra si ya existe: los turnos, clientes y
+  mensajes quedan entre reinicios. La clave de admin tiene que ser la misma con la que se
+  creó la base (o se pasa la correcta en `-ClaveAdmin`).
+- Sin `-Persistir`, cada arranque recrea la base y borra los datos de la corrida anterior.
 
 ---
 
