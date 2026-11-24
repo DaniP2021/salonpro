@@ -223,6 +223,7 @@ function pintarDatos() {
   const nombre = h('input', { type: 'text', placeholder: 'Nombre y apellido', autocomplete: 'name' });
   const telefono = h('input', { type: 'tel', placeholder: 'Teléfono con característica', autocomplete: 'tel' });
   const email = h('input', { type: 'email', placeholder: 'Email (opcional)', autocomplete: 'email' });
+  const cumple = h('input', { type: 'date', autocomplete: 'bday' });
   const notas = h('textarea', { rows: 2, placeholder: 'Algo que quieras avisarnos (opcional)' });
 
   panel.appendChild(h('label', { texto: 'Nombre' }));
@@ -231,6 +232,8 @@ function pintarDatos() {
   panel.appendChild(telefono);
   panel.appendChild(h('label', { texto: 'Email (opcional)' }));
   panel.appendChild(email);
+  panel.appendChild(h('label', { texto: 'Fecha de cumpleaños (opcional)' }));
+  panel.appendChild(cumple);
   panel.appendChild(h('label', { texto: 'Comentario (opcional)' }));
   panel.appendChild(notas);
 
@@ -255,6 +258,13 @@ function pintarDatos() {
 
     enviar.disabled = true;
     enviar.textContent = 'Reservando…';
+    let cumpleMes = 0;
+    let cumpleDia = 0;
+    if (cumple.value) {
+      const partes = cumple.value.split('-').map(Number);
+      cumpleMes = partes[1] || 0;
+      cumpleDia = partes[2] || 0;
+    }
     try {
       const r = await pedir('/turnos', {
         method: 'POST',
@@ -266,6 +276,8 @@ function pintarDatos() {
           nombre: nombre.value.trim(),
           telefono: telefono.value.trim(),
           email: email.value.trim(),
+          cumple_mes: cumpleMes,
+          cumple_dia: cumpleDia,
           notas: notas.value.trim(),
         }),
       });

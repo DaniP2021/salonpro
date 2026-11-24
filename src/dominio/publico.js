@@ -175,6 +175,14 @@ export function crearReserva(datos, meta = {}) {
   const email = texto(datos.email, 160);
   if (email) validar(email.includes('@') && email.includes('.'), 'El email no parece válido.', 400);
 
+  // Cumpleaños: se guarda mes y día (sin año), como el resto de la ficha.
+  const cumpleMes = datos.cumple_mes ? entero(datos.cumple_mes) : 0;
+  const cumpleDia = datos.cumple_dia ? entero(datos.cumple_dia) : 0;
+  if (cumpleMes || cumpleDia) {
+    validar(cumpleMes >= 1 && cumpleMes <= 12, 'El mes de cumpleaños no es válido.', 400);
+    validar(cumpleDia >= 1 && cumpleDia <= 31, 'El día de cumpleaños no es válido.', 400);
+  }
+
   const servicio = db.uno('SELECT * FROM servicios WHERE id = ? AND activo = 1', [entero(datos.servicio_id)]);
   if (!servicio) throw new ErrorApp('Ese servicio no está disponible.', 404);
 
@@ -207,6 +215,8 @@ export function crearReserva(datos, meta = {}) {
       telefono,
       email,
       genero: 'ns',
+      cumple_mes: cumpleMes,
+      cumple_dia: cumpleDia,
       notas: 'Reservó online',
       origen: 'web',
       acepta_whatsapp: 1,
@@ -216,6 +226,8 @@ export function crearReserva(datos, meta = {}) {
   } else {
     const cambios = {};
     if (!cliente.email && email) cambios.email = email;
+    if (!cliente.cumple_mes && cumpleMes) cambios.cumple_mes = cumpleMes;
+    if (!cliente.cumple_dia && cumpleDia) cambios.cumple_dia = cumpleDia;
     if (Object.keys(cambios).length) db.actualizar('clientes', cliente.id, cambios);
   }
 
