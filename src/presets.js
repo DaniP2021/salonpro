@@ -146,6 +146,13 @@ export const PLANTILLAS_BASE = [
     cuerpo: 'Hola {{cliente}}, cancelamos tu turno del {{fecha}} a las {{hora}}. Si querés reprogramarlo, escribinos por acá y lo vemos.',
   },
   {
+    clave: 'turno_reprogramado',
+    nombre: 'Aviso de reprogramación',
+    cuerpo: 'Hola {{cliente}}, tu turno quedó reprogramado.\n\n' +
+      '📅 {{fecha}}\n⏰ {{hora}}\n💅 {{servicios}}\n👤 {{profesional}}\n\n' +
+      'Si no te sirve, respondé este mensaje y lo vemos.',
+  },
+  {
     clave: 'gracias_visita',
     nombre: 'Agradecimiento post visita',
     cuerpo: 'Gracias por tu visita, {{cliente}} ✨ Ojalá hayas quedado conforme. Cuando quieras volver, escribinos y te reservamos con {{profesional}}.',

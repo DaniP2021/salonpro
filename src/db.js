@@ -217,14 +217,16 @@ export function inicializar(ruta = RUTA_DB) {
     });
   }
 
-  // Plantillas de WhatsApp por defecto.
-  if (numero('SELECT COUNT(*) FROM wa_plantillas') === 0) {
-    transaccion(() => {
-      for (const p of PLANTILLAS_BASE) {
+  // Plantillas de WhatsApp por defecto. Se agregan las que falten, así las
+  // instalaciones existentes reciben las nuevas sin tocar las editadas.
+  transaccion(() => {
+    for (const p of PLANTILLAS_BASE) {
+      const existe = uno('SELECT clave FROM wa_plantillas WHERE clave = ?', [p.clave]);
+      if (!existe) {
         insertar('wa_plantillas', { clave: p.clave, nombre: p.nombre, cuerpo: p.cuerpo, activo: 1 });
       }
-    });
-  }
+    }
+  });
 
   // Plantillas de correo por defecto.
   if (numero('SELECT COUNT(*) FROM correo_plantillas') === 0) {

@@ -2,7 +2,7 @@
 
 import * as db from '../db.js';
 import { GET, POST, PUT, DELETE, creado, textoRespuesta } from '../router.js';
-import { ErrorApp } from '../util.js';
+import { ErrorApp, ahoraTexto } from '../util.js';
 import { ROL_ADMIN, ROL_GESTION, ROL_TODOS, exigirClienteEnCartera, profesionalPermitido } from './_comun.js';
 import * as whatsapp from '../dominio/whatsapp.js';
 import * as mensajeria from '../dominio/mensajeria.js';
@@ -60,18 +60,36 @@ export function registrar() {
     const definicion = db.uno('SELECT * FROM wa_plantillas WHERE clave = ?', [plantilla]);
     if (!definicion) throw new ErrorApp('La plantilla no existe.', 404);
 
-    const variables = turno ? whatsapp.variablesDeTurno(turno.id) : {
-      cliente: String(cuerpo.cliente || 'hola').split(' ')[0],
-      negocio: db.leerAjuste('nombre_negocio', 'el salón'),
-      profesional: '',
-      fecha: '',
-      hora: String(cuerpo.hora || ''),
-      servicios: String(cuerpo.servicios || ''),
-      direccion: db.leerAjuste('direccion', ''),
-      telefono: db.leerAjuste('telefono', ''),
-      link_confirmacion: '',
-    };
-    const para = paraObligatorio || cuerpo.para || turno?.cliente_telefono || '';
+    const clienteFila = cuerpo.cliente_id
+      ? db.uno('SELECT id, nombre, telefono FROM clientes WHERE id = ?', [Number(cuerpo.cliente_id)])
+      : null;
+
+    // Sin turno explícito se toman los datos del próximo turno del cliente:
+    // así "Aviso de reprogramación" muestra la fecha y hora nuevas.
+    let variables;
+    if (turno) {
+      variables = whatsapp.variablesDeTurno(turno.id);
+    } else {
+      const proximo = clienteFila
+        ? db.uno(
+          `SELECT id FROM turnos WHERE cliente_id = ? AND estado NOT IN ('cancelado', 'ausente')
+           AND inicio >= ? ORDER BY inicio LIMIT 1`,
+          [clienteFila.id, ahoraTexto()],
+        )
+        : null;
+      variables = proximo ? whatsapp.variablesDeTurno(proximo.id) : {
+        cliente: String(clienteFila?.nombre || cuerpo.cliente || 'hola').split(' ')[0],
+        negocio: db.leerAjuste('nombre_negocio', 'el salón'),
+        profesional: '',
+        fecha: '',
+        hora: String(cuerpo.hora || ''),
+        servicios: String(cuerpo.servicios || ''),
+        direccion: db.leerAjuste('direccion', ''),
+        telefono: db.leerAjuste('telefono', ''),
+        link_confirmacion: '',
+      };
+    }
+    const para = paraObligatorio || cuerpo.para || turno?.cliente_telefono || clienteFila?.telefono || '';
     const cuenta = turno ? whatsapp.cuentaPara(turno.profesional_id) : whatsapp.cuentaPara(null);
     const mensaje = whatsapp.encolar({
       cuentaId: cuenta?.id ?? null,
