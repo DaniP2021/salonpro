@@ -68,6 +68,38 @@ export function conversacionDeCliente(clienteId, { crear = true } = {}) {
   return db.uno('SELECT * FROM conversaciones WHERE id = ?', [id]);
 }
 
+/**
+ * Agrega una nota al hilo sin pasar por un usuario: reservas online, avisos
+ * del sistema y copia de lo que se envía por WhatsApp. Así Mensajes y Turnos
+ * comparten el mismo hilo y el "1" del cliente tiene contexto.
+ */
+export function anotarEnHilo(clienteId, cuerpoCrudo, opciones = {}) {
+  const cuerpo = texto(String(cuerpoCrudo || ''), 2000);
+  if (!cuerpo) return null;
+
+  const conversacion = conversacionDeCliente(clienteId);
+  const id = db.insertar('mensajes', {
+    conversacion_id: conversacion.id,
+    autor_tipo: opciones.autorTipo === 'admin' ? 'admin' : 'sistema',
+    autor_id: null,
+    autor_nombre: texto(opciones.autorNombre || 'SalonPro', 80),
+    cuerpo,
+    canal: opciones.canal === 'whatsapp' || opciones.canal === 'email' ? opciones.canal : 'app',
+    interno: 0,
+    creado_en: ahoraTexto(),
+    wa_mensaje_id: opciones.waMensajeId || null,
+  });
+
+  db.actualizar('conversaciones', conversacion.id, {
+    ultimo_mensaje_en: ahoraTexto(),
+    ultimo_mensaje: cuerpo.slice(0, 200),
+    total_mensajes: Number(conversacion.total_mensajes || 0) + 1,
+    estado: 'abierta',
+  });
+
+  return id;
+}
+
 export function listarConversaciones(usuario, filtros = {}) {
   const marca = lector(usuario);
   const donde = [];

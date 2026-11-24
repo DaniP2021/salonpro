@@ -252,6 +252,12 @@ async function columnaHilo(mem, ctx, lista) {
 }
 
 function burbuja(mensaje) {
+  // Avisos automáticos (reserva online, cambios de turno): van centrados y
+  // sin burbuja, para que no se confundan con un mensaje de una persona.
+  if (mensaje.autor_tipo === 'sistema') {
+    return el('div', { clase: 'aviso-hilo' }, el('span', { texto: mensaje.cuerpo }));
+  }
+
   const mio = esMio(mensaje);
   const clases = ['burbuja'];
   if (mio) clases.push('mia');

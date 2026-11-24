@@ -11,6 +11,7 @@ import {
 import * as agenda from './agenda.js';
 import * as whatsapp from './whatsapp.js';
 import * as correo from './correo.js';
+import * as mensajeria from './mensajeria.js';
 
 const MAX_RESERVAS_POR_HORA = 6;
 const reservasPorIp = new Map();
@@ -243,6 +244,14 @@ export function crearReserva(datos, meta = {}) {
   if (!requiereConfirmacion) {
     try { agenda.cambiarEstado(turno.id, 'confirmado', { actor: 'Reserva online' }); } catch { /* ya estaba */ }
   }
+
+  // Nota en el hilo del cliente: Mensajes se entera de la reserva.
+  try {
+    const dia = inicio.slice(0, 10).split('-').reverse().join('/');
+    mensajeria.anotarEnHilo(cliente.id,
+      `Reservó online: ${servicio.nombre} con ${profesional.nombre} el ${dia} a las ${inicio.slice(11, 16)}.`,
+      { autorTipo: 'sistema', autorNombre: 'Reserva online', canal: 'app' });
+  } catch { /* la reserva ya está hecha; la nota es un extra */ }
 
   // Avisos: al cliente por WhatsApp (o email) y al profesional.
   const avisos = {};

@@ -361,6 +361,26 @@ export async function enviarMensaje(id) {
       ultimo_error: '',
     });
 
+    // Copia en el hilo del cliente: lo enviado por WhatsApp queda visible en
+    // Mensajes, así la respuesta del cliente ("1", "2") tiene contexto. Si el
+    // mensaje se escribió desde Mensajes, ya tiene su fila: no se duplica.
+    try {
+      const yaEnHilo = mensaje.cliente_id
+        ? db.uno('SELECT id FROM mensajes WHERE wa_mensaje_id = ?', [mensaje.id])
+        : null;
+      if (mensaje.cliente_id && !yaEnHilo) {
+        const { anotarEnHilo } = await import('./mensajeria.js');
+        anotarEnHilo(mensaje.cliente_id, mensaje.cuerpo, {
+          autorTipo: 'admin',
+          autorNombre: 'Administración · WhatsApp',
+          canal: 'whatsapp',
+          waMensajeId: mensaje.id,
+        });
+      }
+    } catch (error) {
+      console.error('[whatsapp] no se pudo copiar al hilo:', error.message);
+    }
+
     // El envío funcionó: si antes hubo fallas con este mismo cliente, se le
     // avisa que ya está resuelto para que la falla no le haga perder interés.
     try {

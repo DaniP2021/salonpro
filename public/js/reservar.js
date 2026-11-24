@@ -303,11 +303,13 @@ function pintarExito(r) {
 
   const turno = r.turno;
   const pendiente = r.requiere_confirmacion;
+  const nombrePila = String(turno.cliente_nombre || '').trim().split(/\s+/)[0];
+  const saludo = nombrePila ? `${nombrePila}, ` : '';
 
   contenido.appendChild(h('div', { clase: 'panel' },
     h('div', { clase: 'grande' },
       h('div', { clase: 'icono', texto: pendiente ? '⏳' : '✓' }),
-      h('h2', { texto: pendiente ? '¡Anotamos tu turno!' : '¡Turno confirmado!' })),
+      h('h2', { texto: pendiente ? `${saludo}¡anotamos tu turno!` : `${saludo}¡turno confirmado!` })),
     h('p', { clase: 'sub', style: 'text-align:center;margin-top:8px', texto: pendiente
       ? 'Te vamos a escribir para confirmarlo. Si necesitás cambiar algo, respondé ese mensaje.'
       : 'Te esperamos. Si necesitás cambiar algo, respondé el mensaje que te enviamos.' }),
