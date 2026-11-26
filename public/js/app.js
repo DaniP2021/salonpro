@@ -195,12 +195,7 @@ function construirShell() {
         }, icono('salir', 'chico'))),
       // Instalación: cada rol tiene su página con su propio ícono y manifiesto.
       el('button', {
-        clase: 'mini',
-        style: {
-          width: '100%', margin: '2px 0 6px', background: 'transparent',
-          border: '1px solid #3a342b', color: '#c9a96b', borderRadius: '8px',
-          padding: '7px 8px', cursor: 'pointer', font: 'inherit',
-        },
+        clase: 'boton-instalar',
         texto: '⤓ Instalar app',
         on: {
           click: () => {
@@ -214,7 +209,7 @@ function construirShell() {
       // versión de los archivos o quedó una copia vieja en caché.
       el('div', {
         clase: 'mini',
-        style: { color: '#5d5548', textAlign: 'center', padding: '6px 0 2px', letterSpacing: '.04em' },
+        estilo: { color: '#5d5548', textAlign: 'center', padding: '6px 0 2px', letterSpacing: '.04em' },
         texto: `versión ${VERSION}`,
       })));
 
