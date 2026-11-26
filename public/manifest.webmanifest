@@ -1,7 +1,7 @@
 {
-  "name": "SalonPro · Gestión del salón",
+  "name": "SalonPro · Administración",
   "short_name": "SalonPro",
-  "description": "Agenda, clientes, cobros y comisiones para salones de belleza, barberías y estudios de uñas.",
+  "description": "Agenda, clientes, cobros y comisiones para salones de belleza.",
   "id": "/",
   "start_url": "/#/hoy",
   "scope": "/",
@@ -13,19 +13,19 @@
   "categories": ["business", "productivity"],
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "/icons/icon-administracion-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "/icons/icon-administracion-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-maskable-512.png",
+      "src": "/icons/icon-administracion-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

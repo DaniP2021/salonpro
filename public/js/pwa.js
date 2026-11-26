@@ -47,6 +47,26 @@
   window.instalarApp = instalar;
   window.appInstalable = () => Boolean(eventoInstalar) || esIOS();
 
+  // Botones marcados con data-instalar (páginas /instalar/...).
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-instalar]').forEach((boton) => {
+      if (window.matchMedia?.('(display-mode: standalone)')?.matches) {
+        boton.textContent = '✓ App instalada';
+        boton.disabled = true;
+        return;
+      }
+      boton.addEventListener('click', async () => {
+        boton.disabled = true;
+        const resultado = await instalar();
+        if (resultado === 'accepted') {
+          boton.textContent = '✓ Instalada';
+        } else {
+          boton.disabled = false;
+        }
+      });
+    });
+  });
+
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/sw.js').catch(() => { /* sin SW igual funciona */ });

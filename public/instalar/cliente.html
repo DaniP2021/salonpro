@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="/reservar.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-cliente.png">
+<meta name="theme-color" content="#14110f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reservar">
+<title>Instalar Reservar turno</title>
+<style>
+  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px;
+         background:radial-gradient(120% 90% at 50% 0%, #241a14 0%, #0b0a09 55%, #060606 100%);
+         color:#f3ede4; font-family:ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif; }
+  .caja { max-width:420px; text-align:center; }
+  .icono { width:96px; height:96px; border-radius:22px; box-shadow:0 10px 30px rgba(0,0,0,.5); }
+  h1 { font:400 26px/1.2 Georgia, serif; margin:16px 0 6px;
+       background:linear-gradient(100deg, #f6d9c8, #e2b096 60%, #a5765c);
+       -webkit-background-clip:text; background-clip:text; color:transparent; }
+  p { color:#a89f92; font-size:14px; line-height:1.5; margin:8px 0 18px; }
+  .principal { display:inline-block; padding:13px 22px; border-radius:12px; border:0; cursor:pointer;
+               background:linear-gradient(180deg, #f0c8b3, #e2b096); color:#1a110c; font:700 15px inherit; }
+  .secundario { display:block; margin-top:12px; color:#e2b096; font-size:13.5px; text-decoration:none; }
+  .pasos { margin-top:22px; font-size:12px; color:#857c70; }
+</style>
+</head>
+<body>
+<main class="caja">
+  <img class="icono" src="/icons/icon-cliente-192.png" alt="Reservar turno">
+  <h1>Reservar turno</h1>
+  <p>Instalá el módulo de reservas para pedir tu turno con un solo toque.</p>
+  <button class="principal" type="button" data-instalar>⤓ Instalar app</button>
+  <a class="secundario" href="/reservar">Reservar ahora</a>
+  <p class="pasos">En iPhone: tocá Compartir y elegí «Añadir a pantalla de inicio».</p>
+</main>
+<script src="/js/pwa.js" defer></script>
+</body>
+</html>

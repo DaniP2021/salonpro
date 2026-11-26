@@ -193,7 +193,7 @@ function construirShell() {
           clase: 'salir', title: 'Cerrar sesión', 'aria-label': 'Cerrar sesión',
           on: { click: cerrarSesion },
         }, icono('salir', 'chico'))),
-      // Instalación en celular o PC: un clic y queda el ícono en la pantalla.
+      // Instalación: cada rol tiene su página con su propio ícono y manifiesto.
       el('button', {
         clase: 'mini',
         style: {
@@ -202,7 +202,13 @@ function construirShell() {
           padding: '7px 8px', cursor: 'pointer', font: 'inherit',
         },
         texto: '⤓ Instalar app',
-        on: { click: () => { if (window.instalarApp) window.instalarApp(); } },
+        on: {
+          click: () => {
+            window.location.href = usuario.rol === 'profesional'
+              ? '/instalar/profesional.html'
+              : '/instalar/administracion.html';
+          },
+        },
       }),
       // Sello de versión: sirve para saber si el navegador cargó la última
       // versión de los archivos o quedó una copia vieja en caché.
