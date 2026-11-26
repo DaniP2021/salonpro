@@ -193,6 +193,17 @@ function construirShell() {
           clase: 'salir', title: 'Cerrar sesión', 'aria-label': 'Cerrar sesión',
           on: { click: cerrarSesion },
         }, icono('salir', 'chico'))),
+      // Instalación en celular o PC: un clic y queda el ícono en la pantalla.
+      el('button', {
+        clase: 'mini',
+        style: {
+          width: '100%', margin: '2px 0 6px', background: 'transparent',
+          border: '1px solid #3a342b', color: '#c9a96b', borderRadius: '8px',
+          padding: '7px 8px', cursor: 'pointer', font: 'inherit',
+        },
+        texto: '⤓ Instalar app',
+        on: { click: () => { if (window.instalarApp) window.instalarApp(); } },
+      }),
       // Sello de versión: sirve para saber si el navegador cargó la última
       // versión de los archivos o quedó una copia vieja en caché.
       el('div', {
