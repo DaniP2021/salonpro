@@ -160,6 +160,11 @@ export const PLANTILLAS_BASE = [
       'Ver en la app: {{link_app}}',
   },
   {
+    clave: 'recuperacion',
+    nombre: 'Aviso de recuperación',
+    cuerpo: 'Hola {{cliente}}, tuvimos una falla técnica y nuestros avisos no te llegaban. Ya está solucionado, disculpá las molestias.',
+  },
+  {
     clave: 'gracias_visita',
     nombre: 'Agradecimiento post visita',
     cuerpo: 'Gracias por tu visita, {{cliente}} ✨ Ojalá hayas quedado conforme. Cuando quieras volver, escribinos y te reservamos con {{profesional}}.',

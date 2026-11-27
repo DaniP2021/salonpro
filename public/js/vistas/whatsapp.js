@@ -216,6 +216,16 @@ async function plantillas(contenedor, ctx) {
     area.value = plantilla.cuerpo;
     area.disabled = !esAdmin();
 
+    const metaNombre = el('input', { type: 'text', placeholder: 'Nombre en Meta (vacío = texto libre)' });
+    metaNombre.value = plantilla.meta_nombre || '';
+    metaNombre.disabled = !esAdmin();
+    const metaIdioma = el('input', { type: 'text', placeholder: 'Idioma (es)' });
+    metaIdioma.value = plantilla.meta_idioma || 'es';
+    metaIdioma.disabled = !esAdmin();
+    const metaVariables = el('input', { type: 'text', placeholder: 'Variables en orden: cliente,fecha,hora,servicios,profesional' });
+    metaVariables.value = plantilla.meta_variables || '';
+    metaVariables.disabled = !esAdmin();
+
     contenedor.appendChild(el('div', { clase: 'tarjeta mb' },
       el('div', { clase: 'tarjeta-cab' },
         el('h3', { texto: plantilla.nombre }),
@@ -223,16 +233,25 @@ async function plantillas(contenedor, ctx) {
       el('div', { clase: 'tarjeta-cuerpo' },
         area,
         esAdmin()
-          ? el('div', { clase: 'fila fin mt-chico' },
-            boton('Guardar', {
-              clase: 'oscuro chico',
-              on: async () => {
-                try {
-                  await api.put(`/api/whatsapp/plantillas/${plantilla.clave}`, { cuerpo: area.value });
-                  aviso('Plantilla guardada');
-                } catch (error) { aviso(mensajeError(error), 'error'); }
-              },
-            }))
+          ? el('div', null,
+            el('div', { clase: 'mini suave mt-chico', texto: 'Plantilla aprobada en Meta (para enviar fuera de las 24 h)' }),
+            el('div', { clase: 'fila fin mt-chico' }, metaNombre, metaIdioma),
+            el('div', { clase: 'fila fin mt-chico' }, metaVariables),
+            el('div', { clase: 'fila fin mt-chico' },
+              boton('Guardar', {
+                clase: 'oscuro chico',
+                on: async () => {
+                  try {
+                    await api.put(`/api/whatsapp/plantillas/${plantilla.clave}`, {
+                      cuerpo: area.value,
+                      meta_nombre: metaNombre.value.trim(),
+                      meta_idioma: metaIdioma.value.trim() || 'es',
+                      meta_variables: metaVariables.value.trim(),
+                    });
+                    aviso('Plantilla guardada');
+                  } catch (error) { aviso(mensajeError(error), 'error'); }
+                },
+              })))
           : null)));
   }
 }

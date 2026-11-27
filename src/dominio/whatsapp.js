@@ -105,6 +105,9 @@ export function guardarPlantilla(clave, datos) {
     cambios.cuerpo = cuerpo;
   }
   if (datos.activo !== undefined) cambios.activo = datos.activo ? 1 : 0;
+  if (datos.meta_nombre !== undefined) cambios.meta_nombre = texto(datos.meta_nombre, 120);
+  if (datos.meta_idioma !== undefined) cambios.meta_idioma = texto(datos.meta_idioma, 12) || 'es';
+  if (datos.meta_variables !== undefined) cambios.meta_variables = texto(datos.meta_variables, 500);
   if (Object.keys(cambios).length) db.actualizar('wa_plantillas', clave, cambios, 'clave');
   return db.uno('SELECT * FROM wa_plantillas WHERE clave = ?', [clave]);
 }
@@ -705,6 +708,13 @@ export function procesarWebhook(payload) {
   const resultados = { estados: [], mensajes: [] };
   const entradas = Array.isArray(payload?.entry) ? payload.entry : [];
   for (const entrada of entradas) {
+    // Meta manda el ID de la cuenta de WhatsApp Business en entry[].id.
+    // Se guarda la primera vez: sirve para listar las plantillas aprobadas.
+    if (entrada?.id) {
+      try {
+        if (!db.leerAjuste('wa_waba_id', '')) db.guardarAjustes({ wa_waba_id: String(entrada.id) });
+      } catch { /* no es crítico */ }
+    }
     for (const cambio of entrada.changes || []) {
       const valor = cambio.value || {};
       const phoneNumberId = valor?.metadata?.phone_number_id;
