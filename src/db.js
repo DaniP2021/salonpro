@@ -228,6 +228,17 @@ export function inicializar(ruta = RUTA_DB) {
     }
   });
 
+  // Las plantillas de siempre suman el link al portal del cliente (su cuenta y
+  // el chat con el salón). Se agrega una sola vez.
+  for (const clave of ['turno_confirmacion', 'recordatorio_24h', 'recordatorio_2h', 'turno_confirmado', 'turno_reprogramado', 'turno_cancelado']) {
+    const fila = uno('SELECT cuerpo FROM wa_plantillas WHERE clave = ?', [clave]);
+    if (fila && !String(fila.cuerpo).includes('{{link_portal}}')) {
+      ejecutar('UPDATE wa_plantillas SET cuerpo = ? WHERE clave = ?', [
+        String(fila.cuerpo) + '\n\nVer mi cuenta: {{link_portal}}', clave,
+      ]);
+    }
+  }
+
   // Plantillas de correo por defecto.
   if (numero('SELECT COUNT(*) FROM correo_plantillas') === 0) {
     transaccion(() => {

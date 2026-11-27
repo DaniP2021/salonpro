@@ -9,7 +9,7 @@
 
 import crypto from 'node:crypto';
 import { INTERVALO_DESPACHO_MS, URL_BASE, tokenWhatsApp } from '../config.js';
-import { basePublica } from './token-portal.js';
+import { basePublica, enlacePortal } from './token-portal.js';
 import * as db from '../db.js';
 import {
   ErrorApp, ahoraTexto, DIAS, MESES, normalizarTelefono, parseFecha, sumarMinutos, texto, validar,
@@ -124,6 +124,8 @@ export function variablesDeTurno(turnoId) {
   const d = parseFecha(turno.inicio) || new Date();
   const profesional = db.uno('SELECT nombre, telefono FROM profesionales WHERE id = ?', [turno.profesional_id]);
   const cliente = db.uno('SELECT nombre, telefono FROM clientes WHERE id = ?', [turno.cliente_id]);
+  let linkPortal = '';
+  try { linkPortal = enlacePortal(turno.cliente_id); } catch { /* sin portal */ }
   return {
     cliente: (cliente?.nombre || turno.cliente_nombre || '').split(' ')[0] || 'hola',
     cliente_completo: cliente?.nombre || turno.cliente_nombre || '',
@@ -136,6 +138,8 @@ export function variablesDeTurno(turnoId) {
     telefono: negocio.telefono || profesional?.telefono || '',
     total: (Number(turno.precio_total_centavos) / 100).toFixed(2),
     link_confirmacion: '',
+    link_portal: linkPortal,
+    link_app: basePublica() + '/',
   };
 }
 
@@ -220,6 +224,32 @@ export function encolarConfirmacion(turnoId, opciones = {}) {
     datos: variables,
   });
   return { mensaje };
+}
+
+/** Avisa al profesional por WhatsApp que le entró un turno nuevo. */
+export function encolarAvisoProfesional(turnoId) {
+  const turno = agenda.obtenerTurno(turnoId);
+  if (!turno) throw new ErrorApp('El turno no existe.', 404);
+
+  const profesional = db.uno(
+    'SELECT id, nombre, telefono FROM profesionales WHERE id = ?',
+    [turno.profesional_id],
+  );
+  if (!profesional?.telefono) return { omitido: 'El profesional no tiene teléfono cargado.' };
+
+  const cuenta = cuentaPara(profesional.id);
+  const variables = variablesDeTurno(turnoId);
+  return {
+    mensaje: encolar({
+      cuentaId: cuenta?.id ?? null,
+      turnoId,
+      clienteId: null,
+      para: profesional.telefono,
+      plantilla: 'profesional_nuevo_turno',
+      cuerpo: renderizar(cuerpoDePlantilla('profesional_nuevo_turno'), variables),
+      datos: variables,
+    }),
+  };
 }
 
 /** Programa los recordatorios configurados (24 h y 2 h antes). Idempotente. */

@@ -121,36 +121,43 @@ export const PLANTILLAS_BASE = [
       '📅 {{fecha}}\n⏰ {{hora}}\n💅 {{servicios}}\n👤 Te atiende {{profesional}}\n' +
       '{{direccion}}\n\n' +
       'Respondé *1* para confirmar o *2* para cancelar.\n' +
-      'También podés confirmar acá: {{link_confirmacion}}\n\n¡Gracias!',
+      'También podés confirmar acá: {{link_confirmacion}}\n\n¡Gracias!\n\nVer mi cuenta: {{link_portal}}',
   },
   {
     clave: 'recordatorio_24h',
     nombre: 'Recordatorio 24 horas antes',
     cuerpo: 'Hola {{cliente}}, te recuerdo tu turno de mañana en {{negocio}}.\n\n' +
       '📅 {{fecha}}\n⏰ {{hora}}\n💅 {{servicios}}\n👤 {{profesional}}\n\n' +
-      'Respondé *1* para confirmar o *2* para cancelar.',
+      'Respondé *1* para confirmar o *2* para cancelar.\n\nVer mi cuenta: {{link_portal}}',
   },
   {
     clave: 'recordatorio_2h',
     nombre: 'Recordatorio 2 horas antes',
-    cuerpo: 'Hola {{cliente}}, tu turno en {{negocio}} es hoy a las {{hora}} con {{profesional}}. ¡Te esperamos!',
+    cuerpo: 'Hola {{cliente}}, tu turno en {{negocio}} es hoy a las {{hora}} con {{profesional}}. ¡Te esperamos!\n\nVer mi cuenta: {{link_portal}}',
   },
   {
     clave: 'turno_confirmado',
     nombre: 'Turno confirmado',
-    cuerpo: '¡Listo {{cliente}}! Tu turno quedó confirmado para el {{fecha}} a las {{hora}} con {{profesional}}. Te esperamos en {{negocio}}.',
+    cuerpo: '¡Listo {{cliente}}! Tu turno quedó confirmado para el {{fecha}} a las {{hora}} con {{profesional}}. Te esperamos en {{negocio}}.\n\nVer mi cuenta: {{link_portal}}',
   },
   {
     clave: 'turno_cancelado',
     nombre: 'Turno cancelado',
-    cuerpo: 'Hola {{cliente}}, cancelamos tu turno del {{fecha}} a las {{hora}}. Si querés reprogramarlo, escribinos por acá y lo vemos.',
+    cuerpo: 'Hola {{cliente}}, cancelamos tu turno del {{fecha}} a las {{hora}}. Si querés reprogramarlo, escribinos por acá y lo vemos.\n\nVer mi cuenta: {{link_portal}}',
   },
   {
     clave: 'turno_reprogramado',
     nombre: 'Aviso de reprogramación',
     cuerpo: 'Hola {{cliente}}, tu turno quedó reprogramado.\n\n' +
       '📅 {{fecha}}\n⏰ {{hora}}\n💅 {{servicios}}\n👤 {{profesional}}\n\n' +
-      'Si no te sirve, respondé este mensaje y lo vemos.',
+      'Si no te sirve, respondé este mensaje y lo vemos.\n\nVer mi cuenta: {{link_portal}}',
+  },
+  {
+    clave: 'profesional_nuevo_turno',
+    nombre: 'Aviso al profesional (turno nuevo)',
+    cuerpo: 'Hola {{profesional}}, te entró un turno nuevo.\n\n' +
+      '📅 {{fecha}}\n⏰ {{hora}}\n💅 {{servicios}}\n👤 {{cliente_completo}}\n\n' +
+      'Ver en la app: {{link_app}}',
   },
   {
     clave: 'gracias_visita',

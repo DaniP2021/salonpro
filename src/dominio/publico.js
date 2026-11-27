@@ -276,6 +276,16 @@ export function crearReserva(datos, meta = {}) {
     } catch { /* se ignora */ }
   }
 
+  // Aviso por WhatsApp al profesional, con el link a la app.
+  if (db.leerAjuste('wa_aviso_profesional', '1') === '1') {
+    try {
+      const r = whatsapp.encolarAvisoProfesional(turno.id);
+      avisos.profesional_whatsapp = r.omitido ? { omitido: r.omitido } : { canal: 'whatsapp', id: r.mensaje.id };
+    } catch (error) {
+      avisos.profesional_whatsapp = { omitido: error.message };
+    }
+  }
+
   const completo = agenda.obtenerTurno(turno.id);
   return {
     turno: {
