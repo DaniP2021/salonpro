@@ -116,6 +116,14 @@ export const CONFIG_POR_DEFECTO = {
     'Hola {nombre}! Tuvimos un problema técnico y nuestros mensajes anteriores no te estaban llegando. '
     + 'Ya está solucionado. Perdón por la demora y quedo a tu disposición.',
   recuperacion_activa: '1',
+  // Respuesta automática: contesta sola el primer mensaje de un cliente y después
+  // espera unas horas antes de volver a hacerlo, para no repetir en cada línea.
+  auto_respuesta_activa: '1',
+  auto_respuesta_horas: '12',
+  auto_respuesta_texto:
+    'Hola {nombre}! Gracias por escribir a {negocio}. En breve te respondemos por acá.',
+  // Solo contesta fuera del horario de atención si está en '1`.
+  auto_respuesta_solo_fuera_horario: '0',
   // Dirección pública para los enlaces que se envían (WhatsApp, email).
   // Vacío = se detecta automáticamente. Para que el cliente pueda tocar el
   // enlace hace falta un dominio con HTTPS.

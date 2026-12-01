@@ -13,6 +13,7 @@ const CLAVES_EDITABLES = [
   'reserva_publica_min_horas', 'reserva_publica_max_dias', 'reserva_requiere_confirmacion',
   'mensaje_bienvenida', 'web_publica_activa', 'url_publica',
   'recuperacion_activa', 'mensaje_recuperacion',
+  'auto_respuesta_activa', 'auto_respuesta_texto', 'auto_respuesta_horas', 'auto_respuesta_solo_fuera_horario',
   'correo_activo', 'correo_confirmacion_cliente', 'correo_aviso_profesional', 'correo_recordatorio',
 ];
 

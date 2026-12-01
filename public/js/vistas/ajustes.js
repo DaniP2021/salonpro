@@ -47,6 +47,8 @@ export async function montar(contenedor, ctx) {
     wa_aviso_profesional: comoBooleano('wa_aviso_profesional'),
     web_publica_activa: comoBooleano('web_publica_activa'),
   recuperacion_activa: comoBooleano('recuperacion_activa'),
+  auto_respuesta_activa: comoBooleano('auto_respuesta_activa'),
+  auto_respuesta_solo_fuera_horario: comoBooleano('auto_respuesta_solo_fuera_horario'),
   };
 
   const formulario = campos([
@@ -116,6 +118,24 @@ export async function montar(contenedor, ctx) {
     clave: 'mensaje_recuperacion', label: 'Texto del aviso', tipo: 'textarea',
     pista: 'Se pueden usar {nombre} y {negocio}: se reemplazan solos al enviar.',
   },
+  { tipo: 'separador', texto: 'Respuesta automatica' },
+  {
+    clave: 'auto_respuesta_activa', label: 'Contestar solo al recibir un mensaje', tipo: 'check',
+    pista: 'Cuando un cliente escribe por WhatsApp, se le responde solo con el texto de abajo. '
+      + 'Espera las horas indicadas antes de volver a contestarle, para no repetir la frase.',
+  },
+  {
+    clave: 'auto_respuesta_texto', label: 'Texto de la respuesta', tipo: 'textarea',
+    pista: 'Se pueden usar {nombre} y {negocio}.',
+  },
+  {
+    clave: 'auto_respuesta_horas', label: 'Esperar antes de volver a contestar (horas)', tipo: 'numero',
+    pista: 'Con 12, a un cliente se le contesta automáticamente una vez cada 12 horas.',
+  },
+  {
+    clave: 'auto_respuesta_solo_fuera_horario', label: 'Solo fuera del horario de atención', tipo: 'check',
+    pista: 'Si está tildado, dentro del horario no contesta solo: espera a que responda una persona.',
+  },
   ], valoresAjustes);
 
   const tarjetaNegocio = el('div', { clase: 'tarjeta' },
@@ -141,6 +161,8 @@ export async function montar(contenedor, ctx) {
                 wa_aviso_mensaje_horas: valores.wa_aviso_mensaje_horas,
                 web_publica_activa: valores.web_publica_activa ? '1' : '0',
               recuperacion_activa: valores.recuperacion_activa ? '1' : '0',
+              auto_respuesta_activa: valores.auto_respuesta_activa ? '1' : '0',
+              auto_respuesta_solo_fuera_horario: valores.auto_respuesta_solo_fuera_horario ? '1' : '0',
                 reserva_requiere_confirmacion: valores.reserva_requiere_confirmacion ? '1' : '0',
               });
               estado.negocio = { ...estado.negocio, ...respuesta.ajustes };

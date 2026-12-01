@@ -388,6 +388,15 @@ export function registrarEntranteWhatsapp({ telefono, cuerpo, nombre = '', crear
   const conversacion = conversacionDeCliente(cliente.id, { crear: true });
   const mensaje = enviarDelCliente(conversacion.id, cliente, textoMensaje, { canal: 'whatsapp' });
 
+  // Contestar solo, para que el cliente no quede esperando. Nunca corta el
+  // registro del mensaje: si falla, el mensaje entrante ya está guardado.
+  let automatica = null;
+  try {
+    automatica = responderAutomatico(cliente);
+  } catch (error) {
+    automatica = { omitido: error.message };
+  }
+
   return {
     cliente_id: cliente.id,
     cliente: cliente.nombre,
@@ -395,7 +404,92 @@ export function registrarEntranteWhatsapp({ telefono, cuerpo, nombre = '', crear
     mensaje_id: mensaje.id,
     nombre_whatsapp: nombre || '',
     recien_creado: recienCreado,
+    auto_respuesta: automatica,
   };
+}
+
+/** ¿Estamos dentro del horario de atención del salón? */
+function dentroDelHorario() {
+  const ahora = new Date();
+  const hora = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+  const fila = db.uno('SELECT abre, cierra, cerrado FROM horarios_negocio WHERE dia_semana = ?', [ahora.getDay()]);
+  if (!fila || fila.cerrado) return false;
+  return hora >= fila.abre && hora <= fila.cierra;
+}
+
+/**
+ * Respuesta automática: contesta el primer mensaje de un cliente y después
+ * espera `auto_respuesta_horas` antes de volver a hacerlo, para no repetir la
+ * misma frase en cada línea que escribe.
+ *
+ * Es un mensaje de servicio (el cliente acaba de escribir), así que no necesita
+ * plantilla y entra en la franja gratuita de Meta.
+ */
+export function responderAutomatico(cliente) {
+  if (db.leerAjuste('auto_respuesta_activa', '1') !== '1') return { omitido: 'respuesta automática desactivada' };
+
+  const plantilla = db.leerAjuste('auto_respuesta_texto', '');
+  if (!plantilla.trim()) return { omitido: 'sin texto configurado' };
+
+  if (db.leerAjuste('auto_respuesta_solo_fuera_horario', '0') === '1' && dentroDelHorario()) {
+    return { omitido: 'estamos en horario de atención' };
+  }
+
+  const horas = Math.max(1, Number(db.leerAjuste('auto_respuesta_horas', '12')) || 12);
+  const desde = new Date(Date.now() - horas * 60 * 60 * 1000);
+  const desdeTexto = `${desde.getFullYear()}-${String(desde.getMonth() + 1).padStart(2, '0')}-${String(desde.getDate()).padStart(2, '0')} `
+    + `${String(desde.getHours()).padStart(2, '0')}:${String(desde.getMinutes()).padStart(2, '0')}`;
+
+  const previa = db.uno(
+    `SELECT id FROM wa_mensajes
+     WHERE cliente_id = ? AND plantilla = 'auto_respuesta' AND creado_en >= ?
+     ORDER BY id DESC LIMIT 1`,
+    [cliente.id, desdeTexto],
+  );
+  if (previa) return { omitido: `ya se le contestó en las últimas ${horas} h` };
+  if (!cliente.telefono || !cliente.acepta_whatsapp) return { omitido: 'el cliente no acepta WhatsApp' };
+
+  const negocio = db.leerAjuste('nombre_negocio', 'el salón');
+  const primerNombre = String(cliente.nombre || '').trim().split(/\s+/)[0] || '';
+  const cuerpo = plantilla
+    .replaceAll('{nombre}', primerNombre)
+    .replaceAll('{negocio}', negocio)
+    .replace(/\s+!/g, '!')
+    .trim();
+
+  const mensaje = whatsapp.encolar({
+    clienteId: cliente.id,
+    para: cliente.telefono,
+    plantilla: 'auto_respuesta',
+    cuerpo,
+  });
+
+  // También queda en el hilo, para que administración vea qué se contestó.
+  const conversacion = conversacionDeCliente(cliente.id, { crear: true });
+  db.insertar('mensajes', {
+    conversacion_id: conversacion.id,
+    autor_tipo: 'sistema',
+    autor_id: null,
+    autor_nombre: 'Respuesta automática',
+    cuerpo,
+    canal: 'whatsapp',
+    interno: 0,
+    creado_en: ahoraTexto(),
+    wa_mensaje_id: mensaje.id,
+  });
+  actualizarResumenDe(conversacion.id, cuerpo);
+
+  return { canal: 'whatsapp', id: mensaje.id };
+}
+
+/** Deja el resumen del hilo en sintonía después de insertar un mensaje. */
+function actualizarResumenDe(conversacionId, cuerpo) {
+  const total = db.numero('SELECT COUNT(*) FROM mensajes WHERE conversacion_id = ?', [conversacionId]);
+  db.actualizar('conversaciones', conversacionId, {
+    ultimo_mensaje_en: ahoraTexto(),
+    ultimo_mensaje: String(cuerpo || '').slice(0, 200),
+    total_mensajes: total,
+  });
 }
 
 // ------------------------------------------------------------------- avisos
