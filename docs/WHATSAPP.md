@@ -237,3 +237,29 @@ Objetivo: que la app gaste lo menos posible sin perder avisos útiles. Reglas qu
 | Recuperaciones | Solo se disparan ante fallas; se puede apagar con `recuperacion_activa = 0` |
 | Recordatorios | Solo 2 h; el de 24 h se activa a mano |
 | Profesional | Correo/app en vez de WhatsApp |
+
+### Plantillas creadas en Meta
+
+Se crean por API (categoría **UTILITY**, idioma `es_AR`) y quedan en revisión:
+
+| Plantilla | Variables (orden) | Uso |
+|---|---|---|
+| `turno_confirmacion` | cliente, negocio, fecha, hora, profesional | confirmación de reserva |
+| `recordatorio_2h` | cliente, negocio, hora, profesional | recordatorio del día |
+| `recordatorio_24h` | cliente, negocio, fecha, hora, profesional | recordatorio del día anterior |
+| `turno_confirmado` | cliente, negocio, fecha, hora, profesional | aviso de confirmación |
+| `turno_cancelado` | cliente, fecha, hora, negocio | cancelación |
+| `turno_reprogramado` | cliente, negocio, fecha, hora, profesional | reprogramación |
+| `profesional_nuevo_turno` | profesional, fecha, hora, cliente_completo, link_app | aviso al profesional |
+| `mensaje_nuevo` | negocio, autor, resumen, enlace | aviso de mensaje con link al portal |
+| `recuperacion` | (sin variables) | aviso de falla técnica resuelta |
+
+Cuando Meta las aprueba hay que mapearlas (una vez):
+
+```powershell
+.\scripts\sincronizar-plantillas-meta.ps1
+```
+
+El comando lee el estado real de Meta y actualiza `meta_nombre`, `meta_idioma` y
+`meta_variables` solo de las que están **APPROVED**. Se puede correr las veces que
+haga falta.
