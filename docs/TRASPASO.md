@@ -74,9 +74,18 @@ otra instancia contra la misma base ni cambiar el servicio de NetBird.
 
    Correr en la **PC servidor**, con el servidor detenido.
 
-4. **Unificar clientes duplicados.**
-   `daniel` (id 27, teléfono `1166708933`) y `Daniel` (id 28, `01166708933`) son la
-   misma persona. Revisar también `Ale B.` (teléfono con código de país).
+4. **Unificar clientes duplicados. ✅ herramienta hecha** (`scripts/unificar-clientes.mjs`).
+   Detecta fichas con el mismo teléfono escrito de distintas formas (con 0, sin 9,
+   con espacios) y las fusiona en la que tiene más historia, pasándole turnos,
+   ventas, correos y el hilo de mensajes.
+
+   ```powershell
+   node scripts/unificar-clientes.mjs --simular
+   node scripts/unificar-clientes.mjs
+   ```
+
+   Correr en la **PC servidor**, con el servidor detenido. El teléfono de la ficha
+   que queda conserva su formato; el envío lo normaliza igual.
 
 5. **Plantillas de Meta.**
    Se mapean solas con la tarea diaria “SalonPro Plantillas Meta” (09:30) o a mano:
