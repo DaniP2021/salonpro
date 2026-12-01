@@ -4,7 +4,7 @@
   "description": "Reservá tu turno online en pocos pasos.",
   "id": "/reservar",
   "start_url": "/reservar",
-  "scope": "/",
+  "scope": "/reservar",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#0b0a09",
