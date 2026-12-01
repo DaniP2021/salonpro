@@ -37,4 +37,12 @@ Write-Host ''
 Write-Host '  Ctrl + C para cortar.' -ForegroundColor DarkGray
 Write-Host ''
 
+# Copia de seguridad al arrancar. Va en un proceso aparte para que un fallo
+# del respaldo (por ejemplo, D: no disponible) no impida levantar la app.
+try {
+  & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'backup-base.ps1') -Silencioso
+} catch {
+  Write-Host '  (no se pudo respaldar la base al arrancar)' -ForegroundColor DarkYellow
+}
+
 & node server.js
