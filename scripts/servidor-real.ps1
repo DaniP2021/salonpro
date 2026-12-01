@@ -26,7 +26,7 @@ $env:SALON_DB = $rutaDb
 $env:SALON_PORT = $Puerto
 $env:SALON_HOST = '0.0.0.0'
 $env:SALON_BASE_URL = $UrlPublica.TrimEnd('/')
-$env:SALON_DESPACHO = '0'
+# El despachador queda encendido: es el que manda la cola de WhatsApp sola.
 
 Write-Host ''
 Write-Host '  SalonPro - servidor real' -ForegroundColor Yellow

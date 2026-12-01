@@ -408,10 +408,12 @@ function avisarAlCliente(clienteId, cuerpo, autorNombre) {
   const cliente = db.uno('SELECT * FROM clientes WHERE id = ?', [clienteId]);
   if (!cliente) return { omitido: 'El cliente no existe.' };
 
-  // Ahorro: no se manda un WhatsApp por cada mensaje. Se avisa como mucho cada
-  // N horas por cliente (0 = desactivado). El mensaje igual queda en el portal.
+  // Ahorro: el límite de avisos por WhatsApp se aplica solo cuando el cliente
+  // está FUERA de la ventana de 24 h (ahí el mensaje cuesta plantilla). Dentro
+  // de la ventana el texto es gratis, así que se avisa siempre.
+  const ventana = whatsapp.ventanaAbierta(cliente.id);
   const horasAviso = Number(db.leerAjuste('wa_aviso_mensaje_horas', '6'));
-  if (horasAviso > 0) {
+  if (!ventana && horasAviso > 0) {
     const desde = new Date(Date.now() - horasAviso * 3600 * 1000);
     const p = (n) => String(n).padStart(2, '0');
     const limite = `${desde.getFullYear()}-${p(desde.getMonth() + 1)}-${p(desde.getDate())} ${p(desde.getHours())}:${p(desde.getMinutes())}`;
