@@ -517,6 +517,25 @@ function enviarPorEnlace(cuenta, mensaje) {
  * Las variables se toman de `mensaje.datos` en el orden que indica
  * `meta_variables` (los {{1}}, {{2}}… de Meta).
  */
+/**
+ * Ventana de servicio de WhatsApp: si el cliente escribió en las últimas 24 h,
+ * Meta acepta texto libre sin costo. Se consulta antes de gastar una plantilla.
+ */
+export function ventanaAbierta(clienteId, horas = 24) {
+  if (!clienteId) return false;
+  const fila = db.uno(
+    `SELECT MAX(m.creado_en) AS ultimo
+       FROM mensajes m
+       JOIN conversaciones c ON c.id = m.conversacion_id
+      WHERE c.cliente_id = ? AND m.autor_tipo = 'cliente'`,
+    [Number(clienteId)],
+  );
+  if (!fila?.ultimo) return false;
+  const fecha = parseFecha(fila.ultimo);
+  if (!fecha) return false;
+  return Date.now() - fecha.getTime() < horas * 3600 * 1000;
+}
+
 export function construirCuerpoMeta(cuenta, mensaje) {
   const base = {
     messaging_product: 'whatsapp',
@@ -528,7 +547,9 @@ export function construirCuerpoMeta(cuenta, mensaje) {
     ? db.uno('SELECT * FROM wa_plantillas WHERE clave = ?', [mensaje.plantilla])
     : null;
 
-  if (!plantilla?.meta_nombre) {
+  // Con la ventana de 24 h abierta el texto libre es gratis: no se gasta una
+  // plantilla aprobada aunque esté configurada.
+  if (!plantilla?.meta_nombre || ventanaAbierta(mensaje.cliente_id)) {
     return { ...base, type: 'text', text: { preview_url: true, body: mensaje.cuerpo } };
   }
 

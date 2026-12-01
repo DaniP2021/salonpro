@@ -276,8 +276,9 @@ export function crearReserva(datos, meta = {}) {
     } catch { /* se ignora */ }
   }
 
-  // Aviso por WhatsApp al profesional, con el link a la app.
-  if (db.leerAjuste('wa_aviso_profesional', '1') === '1') {
+  // Aviso por WhatsApp al profesional, con el link a la app. Apagado por
+  // defecto: cada aviso es un mensaje pago de Meta.
+  if (db.leerAjuste('wa_aviso_profesional', '0') === '1') {
     try {
       const r = whatsapp.encolarAvisoProfesional(turno.id);
       avisos.profesional_whatsapp = r.omitido ? { omitido: r.omitido } : { canal: 'whatsapp', id: r.mensaje.id };

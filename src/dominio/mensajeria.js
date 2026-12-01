@@ -408,6 +408,20 @@ function avisarAlCliente(clienteId, cuerpo, autorNombre) {
   const cliente = db.uno('SELECT * FROM clientes WHERE id = ?', [clienteId]);
   if (!cliente) return { omitido: 'El cliente no existe.' };
 
+  // Ahorro: no se manda un WhatsApp por cada mensaje. Se avisa como mucho cada
+  // N horas por cliente (0 = desactivado). El mensaje igual queda en el portal.
+  const horasAviso = Number(db.leerAjuste('wa_aviso_mensaje_horas', '6'));
+  if (horasAviso > 0) {
+    const desde = new Date(Date.now() - horasAviso * 3600 * 1000);
+    const p = (n) => String(n).padStart(2, '0');
+    const limite = `${desde.getFullYear()}-${p(desde.getMonth() + 1)}-${p(desde.getDate())} ${p(desde.getHours())}:${p(desde.getMinutes())}`;
+    const reciente = db.uno(
+      "SELECT id FROM wa_mensajes WHERE cliente_id = ? AND plantilla = 'mensaje_nuevo' AND creado_en >= ? ORDER BY id DESC LIMIT 1",
+      [cliente.id, limite],
+    );
+    if (reciente) return { omitido: 'Ya se avisó por WhatsApp hace menos de ' + horasAviso + ' h.' };
+  }
+
   const resumen = cuerpo.length > 120 ? `${cuerpo.slice(0, 117)}…` : cuerpo;
 
   // El link del portal es la llave del cliente: entra sin contraseña y responde

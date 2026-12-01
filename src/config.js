@@ -101,6 +101,10 @@ export const CONFIG_POR_DEFECTO = {
   slot_min: '15',
   recordatorio_24h: '1',
   recordatorio_2h: '1',
+  // Ahorro de WhatsApp: el aviso al profesional y la frecuencia de avisos por
+  // mensaje nuevo vienen apagados/limitados para no gastar plantillas.
+  wa_aviso_profesional: '0',
+  wa_aviso_mensaje_horas: '6',
   propina_para_profesional: '1',
   reserva_publica_min_horas: '2',
   reserva_publica_max_dias: '45',

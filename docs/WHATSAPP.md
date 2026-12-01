@@ -203,3 +203,37 @@ node -e "const {procesarCola}=await import('./src/dominio/whatsapp.js'); console
 
 > Estos límites y precios los fija Meta y cambian. Verificar en la documentación oficial antes de
 > presupuestar.
+
+---
+
+## 8. Modo de consumo mínimo
+
+Objetivo: que la app gaste lo menos posible sin perder avisos útiles. Reglas que aplica sola:
+
+1. **Texto libre si la ventana está abierta.** Si el cliente escribió en las últimas 24 h,
+   `construirCuerpoMeta` manda `type: text` aunque la plantilla tenga `meta_nombre`. Es gratis.
+2. **Aviso de mensaje nuevo limitado.** `wa_aviso_mensaje_horas` (por defecto **6**): no se manda un
+   WhatsApp por cada mensaje del salón; como máximo uno cada 6 h por cliente. `0` = sin límite.
+   El mensaje siempre queda en el portal del cliente.
+3. **Aviso al profesional por WhatsApp apagado.** `wa_aviso_profesional` (por defecto **0**). El
+   correo y la app son gratis; cada WhatsApp al profesional es un mensaje pago.
+4. **Recordatorios.** Por defecto queda solo el de **2 h** (`recordatorio_24h = 0`,
+   `recordatorio_2h = 1`). Cada recordatorio es una plantilla paga.
+5. **Sin plantillas de marketing.** `gracias_visita` y `aviso_libre` no tienen `meta_nombre`: solo
+   salen como texto libre dentro de la ventana, nunca como campaña.
+
+### Dónde se configura
+
+- **Ajustes → Ahorro en WhatsApp**: horas del aviso de mensaje nuevo y aviso al profesional.
+- **Ajustes → Recordatorios**: 24 h y 2 h.
+- **Ajustes → WhatsApp → Plantillas**: `meta_nombre`, idioma y orden de variables de cada plantilla.
+
+### Qué conviene vigilar
+
+| Fuente | Cómo se reduce |
+|---|---|
+| Confirmaciones (25/mes en el uso real) | Se vuelven gratis si el cliente escribió antes; si no, una sola por turno |
+| Avisos de mensaje (20/mes) | Límite de 6 h por cliente |
+| Recuperaciones | Solo se disparan ante fallas; se puede apagar con `recuperacion_activa = 0` |
+| Recordatorios | Solo 2 h; el de 24 h se activa a mano |
+| Profesional | Correo/app en vez de WhatsApp |

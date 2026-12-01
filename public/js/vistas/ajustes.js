@@ -44,6 +44,7 @@ export async function montar(contenedor, ctx) {
     correo_activo: comoBooleano('correo_activo'),
     correo_aviso_profesional: comoBooleano('correo_aviso_profesional'),
     correo_recordatorio: comoBooleano('correo_recordatorio'),
+    wa_aviso_profesional: comoBooleano('wa_aviso_profesional'),
     web_publica_activa: comoBooleano('web_publica_activa'),
   recuperacion_activa: comoBooleano('recuperacion_activa'),
   };
@@ -78,6 +79,15 @@ export async function montar(contenedor, ctx) {
     },
     {
       clave: 'correo_recordatorio', label: 'Recordatorio por correo (24 h)', tipo: 'check',
+    },
+    { clave: 'separador_ahorro_wa', tipo: 'separador', label: 'Ahorro en WhatsApp' },
+    {
+      clave: 'wa_aviso_mensaje_horas', label: 'Avisar mensaje nuevo como máximo cada (horas)', tipo: 'numero', min: 0, max: 72,
+      pista: 'Evita un WhatsApp pago por cada mensaje. Con 6, se avisa una vez cada 6 h por cliente; 0 = avisar siempre. El mensaje igual queda en el portal.',
+    },
+    {
+      clave: 'wa_aviso_profesional', label: 'Avisar al profesional por WhatsApp', tipo: 'check',
+      pista: 'Cada aviso es un mensaje pago de Meta. El correo y la app son gratis.',
     },
     { clave: 'separador_reserva', tipo: 'separador', label: 'Reserva online' },
     {
@@ -127,6 +137,8 @@ export async function montar(contenedor, ctx) {
                 correo_activo: valores.correo_activo ? '1' : '0',
                 correo_aviso_profesional: valores.correo_aviso_profesional ? '1' : '0',
                 correo_recordatorio: valores.correo_recordatorio ? '1' : '0',
+                wa_aviso_profesional: valores.wa_aviso_profesional ? '1' : '0',
+                wa_aviso_mensaje_horas: valores.wa_aviso_mensaje_horas,
                 web_publica_activa: valores.web_publica_activa ? '1' : '0',
               recuperacion_activa: valores.recuperacion_activa ? '1' : '0',
                 reserva_requiere_confirmacion: valores.reserva_requiere_confirmacion ? '1' : '0',
