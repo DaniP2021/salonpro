@@ -61,10 +61,18 @@ otra instancia contra la misma base ni cambiar el servicio de NetBird.
    Abrir la app de NetBird → ajustes → activar conexión automática. Hoy, después de
    reiniciar, hay que conectar a mano o el dominio queda sin respuesta (timeout).
 
-3. **Backfill de hilos.**
-   Los mensajes de WhatsApp anteriores a la integración no están en el hilo de
-   Mensajes; los “1” del cliente quedan sin contexto. Se pueden copiar desde
-   `wa_mensajes` a `mensajes` con `wa_mensaje_id` (los que no tengan fila).
+3. **Backfill de hilos. ✅ hecho** (`scripts/backfill-hilos.mjs`).
+   Lleva los envíos de WhatsApp anteriores a la integración al hilo de Mensajes,
+   con `wa_mensaje_id` para no duplicar. Es idempotente.
+
+   ```powershell
+   # primero en seco, para ver qué haría
+   node scripts/backfill-hilos.mjs --simular
+   # después aplica
+   node scripts/backfill-hilos.mjs
+   ```
+
+   Correr en la **PC servidor**, con el servidor detenido.
 
 4. **Unificar clientes duplicados.**
    `daniel` (id 27, teléfono `1166708933`) y `Daniel` (id 28, `01166708933`) son la
