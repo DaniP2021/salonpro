@@ -124,6 +124,16 @@ export const CONFIG_POR_DEFECTO = {
     'Hola {nombre}! Gracias por escribir a {negocio}. En breve te respondemos por acá.',
   // Solo contesta fuera del horario de atención si está en '1`.
   auto_respuesta_solo_fuera_horario: '0',
+  // Si el cliente no tiene turno, se le ofrece pedirlo en el mismo mensaje.
+  auto_respuesta_incluir_turno: '1',
+  auto_respuesta_texto_turno: 'Podés pedir tu turno cuando quieras acá: {enlace}',
+  // Con un turno pedido pero sin confirmar: se avisa quién lo confirma.
+  auto_respuesta_texto_pendiente:
+    'Tu turno del {fecha} a las {hora} quedó pendiente de confirmación. '
+    + '{profesional} te lo confirma a la brevedad.',
+  // Con el turno ya confirmado: se le recuerda cuándo es.
+  auto_respuesta_texto_confirmado:
+    'Te esperamos el {fecha} a las {hora} con {profesional}. Si necesitás cambiarlo, respondé este mensaje.',
   // Dirección pública para los enlaces que se envían (WhatsApp, email).
   // Vacío = se detecta automáticamente. Para que el cliente pueda tocar el
   // enlace hace falta un dominio con HTTPS.

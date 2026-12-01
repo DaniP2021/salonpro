@@ -49,6 +49,7 @@ export async function montar(contenedor, ctx) {
   recuperacion_activa: comoBooleano('recuperacion_activa'),
   auto_respuesta_activa: comoBooleano('auto_respuesta_activa'),
   auto_respuesta_solo_fuera_horario: comoBooleano('auto_respuesta_solo_fuera_horario'),
+  auto_respuesta_incluir_turno: comoBooleano('auto_respuesta_incluir_turno'),
   };
 
   const formulario = campos([
@@ -136,6 +137,23 @@ export async function montar(contenedor, ctx) {
     clave: 'auto_respuesta_solo_fuera_horario', label: 'Solo fuera del horario de atención', tipo: 'check',
     pista: 'Si está tildado, dentro del horario no contesta solo: espera a que responda una persona.',
   },
+  {
+    clave: 'auto_respuesta_incluir_turno', label: 'Ofrecer turno si todavía no tiene', tipo: 'check',
+    pista: 'Si el cliente no tiene un turno pendiente, se agrega el texto de abajo con el enlace de reserva. '
+      + 'Si ya tiene turno, no se lo invita a reservar de nuevo.',
+  },
+  {
+    clave: 'auto_respuesta_texto_turno', label: 'Texto del ofrecimiento de turno', tipo: 'textarea',
+    pista: 'Usá {enlace} donde va la dirección de reserva.',
+  },
+  {
+    clave: 'auto_respuesta_texto_pendiente', label: 'Texto si el turno está pendiente', tipo: 'textarea',
+    pista: 'Usá {fecha}, {hora} y {profesional}.',
+  },
+  {
+    clave: 'auto_respuesta_texto_confirmado', label: 'Texto si el turno ya está confirmado', tipo: 'textarea',
+    pista: 'Usá {fecha}, {hora} y {profesional}.',
+  },
   ], valoresAjustes);
 
   const tarjetaNegocio = el('div', { clase: 'tarjeta' },
@@ -163,6 +181,7 @@ export async function montar(contenedor, ctx) {
               recuperacion_activa: valores.recuperacion_activa ? '1' : '0',
               auto_respuesta_activa: valores.auto_respuesta_activa ? '1' : '0',
               auto_respuesta_solo_fuera_horario: valores.auto_respuesta_solo_fuera_horario ? '1' : '0',
+              auto_respuesta_incluir_turno: valores.auto_respuesta_incluir_turno ? '1' : '0',
                 reserva_requiere_confirmacion: valores.reserva_requiere_confirmacion ? '1' : '0',
               });
               estado.negocio = { ...estado.negocio, ...respuesta.ajustes };

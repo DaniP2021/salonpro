@@ -8,10 +8,12 @@
 // administración y el profesional que las escribió.
 
 import * as db from '../db.js';
-import { ErrorApp, ahoraTexto, normalizarTelefono, texto, textoObligatorio, validar } from '../util.js';
+import {
+  DIAS, ErrorApp, MESES, ahoraTexto, normalizarTelefono, parseFecha, texto, textoObligatorio, validar,
+} from '../util.js';
 import * as whatsapp from './whatsapp.js';
 import * as correo from './correo.js';
-import { enlacePortal } from './token-portal.js';
+import { basePublica, enlacePortal } from './token-portal.js';
 
 const MAX_CUERPO = 4000;
 
@@ -451,11 +453,51 @@ export function responderAutomatico(cliente) {
 
   const negocio = db.leerAjuste('nombre_negocio', 'el salón');
   const primerNombre = String(cliente.nombre || '').trim().split(/\s+/)[0] || '';
-  const cuerpo = plantilla
+  let cuerpo = plantilla
     .replaceAll('{nombre}', primerNombre)
     .replaceAll('{negocio}', negocio)
     .replace(/\s+!/g, '!')
     .trim();
+
+  // Si todavía no tiene turno, se le ofrece pedirlo en el mismo mensaje.
+  // Si ya tiene uno, no se lo invita a reservar de nuevo.
+  // El mensaje se adapta al turno del cliente: si no tiene, se lo invita a
+  // pedirlo; si lo tiene pendiente, se le avisa quién lo confirma; si ya está
+  // confirmado, se le recuerda cuándo es.
+  if (db.leerAjuste('auto_respuesta_incluir_turno', '1') === '1') {
+    const turno = db.uno(
+      `SELECT t.inicio, t.estado, p.nombre AS profesional
+       FROM turnos t LEFT JOIN profesionales p ON p.id = t.profesional_id
+       WHERE t.cliente_id = ? AND t.inicio >= ? AND t.estado IN ('pendiente', 'confirmado')
+       ORDER BY t.inicio LIMIT 1`,
+      [cliente.id, ahoraTexto()],
+    );
+
+    const rellenar = (textoBase, extra = {}) => String(textoBase || '')
+      .replaceAll('{nombre}', primerNombre)
+      .replaceAll('{negocio}', negocio)
+      .replaceAll('{enlace}', `${basePublica()}/reservar`)
+      .replaceAll('{profesional}', extra.profesional || 'el profesional')
+      .replaceAll('{fecha}', extra.fecha || '')
+      .replaceAll('{hora}', extra.hora || '')
+      .trim();
+
+    let agregado = '';
+    if (!turno) {
+      agregado = rellenar(db.leerAjuste('auto_respuesta_texto_turno', ''));
+    } else {
+      const cuando = parseFecha(turno.inicio);
+      const datos = {
+        profesional: turno.profesional || 'el profesional',
+        fecha: cuando ? `${DIAS[cuando.getDay()]} ${cuando.getDate()} de ${MESES[cuando.getMonth()]}` : '',
+        hora: turno.inicio.slice(11, 16),
+      };
+      const clave = turno.estado === 'pendiente' ? 'auto_respuesta_texto_pendiente' : 'auto_respuesta_texto_confirmado';
+      agregado = rellenar(db.leerAjuste(clave, ''), datos);
+    }
+
+    if (agregado) cuerpo += `\n\n${agregado}`;
+  }
 
   const mensaje = whatsapp.encolar({
     clienteId: cliente.id,

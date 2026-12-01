@@ -14,6 +14,8 @@ const CLAVES_EDITABLES = [
   'mensaje_bienvenida', 'web_publica_activa', 'url_publica',
   'recuperacion_activa', 'mensaje_recuperacion',
   'auto_respuesta_activa', 'auto_respuesta_texto', 'auto_respuesta_horas', 'auto_respuesta_solo_fuera_horario',
+  'auto_respuesta_incluir_turno', 'auto_respuesta_texto_turno',
+  'auto_respuesta_texto_pendiente', 'auto_respuesta_texto_confirmado',
   'correo_activo', 'correo_confirmacion_cliente', 'correo_aviso_profesional', 'correo_recordatorio',
 ];
 
