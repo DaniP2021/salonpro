@@ -723,7 +723,9 @@ function abrirEnvioWhatsApp(turno, alTerminar) {
       clave: 'plantilla', label: 'Plantilla', tipo: 'select',
       opciones: [
         { valor: 'turno_confirmacion', texto: 'Confirmación de turno' },
+        { valor: 'turno_reprogramado', texto: 'Confirmación de reprogramación' },
         { valor: 'recordatorio_2h', texto: 'Recordatorio (2 h)' },
+        { valor: 'recordatorio_24h', texto: 'Recordatorio (24 h)' },
         { valor: 'turno_confirmado', texto: 'Aviso de turno confirmado' },
         { valor: 'gracias_visita', texto: 'Agradecimiento' },
         { valor: 'turno_cancelado', texto: 'Aviso de cancelación' },
