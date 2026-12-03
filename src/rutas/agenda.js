@@ -233,8 +233,10 @@ export function registrar() {
     const plantilla = String(ctx.cuerpo.plantilla || 'turno_confirmacion');
     const variables = whatsapp.variablesDeTurno(turno.id);
     const token = (await import('../security.js')).crearTokenConfirmacion(turno.id);
-    const { URL_BASE } = await import('../config.js');
-    variables.link_confirmacion = `${URL_BASE}/c/${token}`;
+    // Tiene que ser la dirección pública configurada, no la automática: este
+    // enlace lo abre el cliente desde su teléfono.
+    const { basePublica } = await import('../dominio/token-portal.js');
+    variables.link_confirmacion = `${basePublica()}/c/${token}`;
     const cuerpoPlantilla = db.uno('SELECT cuerpo FROM wa_plantillas WHERE clave = ?', [plantilla]);
     if (!cuerpoPlantilla) throw new ErrorApp('La plantilla no existe.', 404);
     const cuenta = whatsapp.cuentaPara(turno.profesional_id);
